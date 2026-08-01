@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= item ? 'Sửa' : 'Thêm' %> thành phần — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <h1 style="font-size:24px;"><%= item ? 'Sửa thành phần: ' + item.inci : 'Thêm thành phần mới' %></h1>
+    <%- include('_nav', { active: 'ingredients' }) %>
+
+    <div class="admin-card">
+      <% if (typeof error !== 'undefined' && error) { %><div class="error-msg"><%= error %></div><% } %>
+      <form method="POST" action="<%= item && item.id ? '/admin/ingredients/' + item.id : '/admin/ingredients' %>">
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="small-label">Tên INCI *</label>
+            <input type="text" name="inci" required value="<%= item ? item.inci : '' %>" placeholder="VD: Niacinamide">
+          </div>
+          <div class="form-row">
+            <label class="small-label">Tên thường gọi</label>
+            <input type="text" name="common_name" value="<%= item ? item.common_name : '' %>" placeholder="VD: Vitamin B3">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="small-label">Nhóm thành phần</label>
+            <input type="text" name="category" value="<%= item ? item.category : '' %>" placeholder="VD: Hoạt chất, Chất dưỡng ẩm, Chất bảo quản...">
+          </div>
+          <div class="form-row">
+            <label class="small-label">Mức độ an toàn</label>
+            <select name="safety">
+              <% ['High','Medium','Low'].forEach(v => { %>
+                <option value="<%= v %>" <%= item && item.safety===v ? 'selected' : '' %>><%= v %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="small-label">Công dụng (cách nhau bởi dấu phẩy)</label>
+          <input type="text" name="functions" value="<%= item ? item.functions : '' %>" placeholder="Làm sáng da, Giảm tiết dầu, Kháng viêm">
+          <div class="hint">Dùng đúng các nhãn công dụng đã có để hệ thống tổng hợp % công dụng chính xác: Làm sáng da, Phục hồi hàng rào bảo vệ da, Trị mụn, Chống lão hóa, Dưỡng ẩm, Giảm tiết dầu, Kháng viêm, Chống oxy hóa, Chống nắng, Bảo quản, Tạo mùi, Điều chỉnh pH, Ổn định kết cấu, Ổn định công thức, Tạo màu, Dung môi nền.</div>
+        </div>
+
+        <div class="form-row">
+          <label class="small-label">Phù hợp loại da (cách nhau bởi dấu phẩy)</label>
+          <input type="text" name="skin_types" value="<%= item ? item.skin_types : '' %>" placeholder="Da dầu, Da khô, Da hỗn hợp, Da thường, Da mụn, Da nhạy cảm">
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="small-label">Độ gây bít tắc (0–5)</label>
+            <input type="number" name="comedogenic" min="0" max="5" value="<%= item ? item.comedogenic : 0 %>">
+          </div>
+          <div class="form-row">
+            <label class="small-label">Độ kích ứng (0–10)</label>
+            <input type="number" name="irritation" min="0" max="10" value="<%= item ? item.irritation : 0 %>">
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="small-label">Phụ nữ mang thai</label>
+            <select name="pregnancy">
+              <% ['Safe','Không khuyến nghị','Chưa đủ dữ liệu'].forEach(v => { %>
+                <option value="<%= v %>" <%= item && item.pregnancy===v ? 'selected' : '' %>><%= v %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="small-label">Mức độ bằng chứng khoa học</label>
+            <select name="evidence">
+              <% ['Strong','Moderate','Limited'].forEach(v => { %>
+                <option value="<%= v %>" <%= item && item.evidence===v ? 'selected' : '' %>><%= v %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="small-label">Mô tả</label>
+          <textarea name="description" style="min-height:90px;font-family:inherit;"><%= item ? item.description : '' %></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="small-label">Nguồn tham khảo (cách nhau bởi dấu phẩy)</label>
+            <input type="text" name="references" value="<%= item ? item.references : '' %>" placeholder="CosIng, CIR, PubMed, FDA">
+          </div>
+          <div class="form-row">
+            <label class="small-label">Tên gọi khác / bí danh (cách nhau bởi dấu phẩy)</label>
+            <input type="text" name="aliases" value="<%= item ? item.aliases : '' %>" placeholder="vitamin b3, niacinamid">
+          </div>
+        </div>
+
+        <div class="actions-row" style="margin-top:10px;">
+          <button class="btn" type="submit">💾 Lưu thành phần</button>
+          <a class="btn btn-ghost" href="/admin/ingredients">Huỷ</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

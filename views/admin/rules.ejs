@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quy tắc chấm điểm — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 style="font-size:24px;margin:0;">Quy tắc chấm điểm (<%= rows.length %>)</h1>
+      <a href="/admin/rules/new" class="btn btn-sm">+ Thêm quy tắc</a>
+    </div>
+    <%- include('_nav', { active: 'rules' }) %>
+
+    <div class="admin-card">
+      <p class="hint" style="margin-top:0;">Mỗi quy tắc gắn với một tên INCI cụ thể (phải khớp với thành phần trong danh sách "Thành phần"). Điểm dương/âm ở đây được dùng để hiển thị "Giải thích điểm cộng/trừ" và mục "Điểm mạnh / Cần lưu ý" ở trang chính.</p>
+      <table>
+        <thead><tr><th>Thành phần</th><th>Điểm</th><th>Mức độ</th><th>Lý do</th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(r => { %>
+            <tr>
+              <td class="mono" style="font-weight:600;"><%= r.ingredient %></td>
+              <td class="<%= r.score >= 0 ? '' : '' %>" style="color: <%= r.score >= 0 ? 'var(--primary)' : 'var(--rose)' %>; font-weight:700;"><%= r.score > 0 ? '+' : '' %><%= r.score %></td>
+              <td><%= r.level %></td>
+              <td style="max-width:280px;"><%= r.reason %></td>
+              <td class="actions-row">
+                <a class="btn btn-ghost btn-sm" href="/admin/rules/<%= r.id %>/edit">Sửa</a>
+                <form class="inline" method="POST" action="/admin/rules/<%= r.id %>/delete" onsubmit="return confirm('Xoá quy tắc này?');">
+                  <button class="btn btn-danger btn-sm" type="submit">Xoá</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!rows.length) { %>
+            <tr><td colspan="5" class="empty-note">Chưa có quy tắc chấm điểm nào.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng nhập quản trị — SkinCheck</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="login-wrap">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div class="brand-mark" style="margin:0 auto 10px;">S</div>
+      <h1 style="font-size:22px;margin:0;">Đăng nhập quản trị</h1>
+      <div class="brand-tag" style="margin-top:4px;">SkinCheck Admin</div>
+    </div>
+    <div class="admin-card">
+      <% if (error) { %>
+        <div class="error-msg"><%= error %></div>
+      <% } %>
+      <form method="POST" action="/admin/login">
+        <div class="form-row">
+          <label class="small-label">Tên đăng nhập</label>
+          <input type="text" name="username" required autofocus>
+        </div>
+        <div class="form-row">
+          <label class="small-label">Mật khẩu</label>
+          <input type="password" name="password" required>
+        </div>
+        <button class="btn" type="submit" style="width:100%;justify-content:center;">Đăng nhập</button>
+      </form>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:16px;"><a href="/">← Về trang phân tích</a></p>
+  </div>
+</body>
+</html>

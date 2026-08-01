@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= item ? 'Sửa' : 'Thêm' %> quy tắc — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <h1 style="font-size:24px;"><%= item ? 'Sửa quy tắc chấm điểm' : 'Thêm quy tắc chấm điểm' %></h1>
+    <%- include('_nav', { active: 'rules' }) %>
+
+    <div class="admin-card">
+      <form method="POST" action="<%= item ? '/admin/rules/' + item.id : '/admin/rules' %>">
+        <div class="form-row">
+          <label class="small-label">Tên INCI *</label>
+          <input type="text" name="ingredient" required value="<%= item ? item.ingredient : '' %>" placeholder="Phải khớp chính xác với tên trong danh sách Thành phần, VD: Niacinamide">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label class="small-label">Điểm (dương = cộng, âm = trừ) *</label>
+            <input type="number" name="score" required value="<%= item ? item.score : 0 %>">
+          </div>
+          <div class="form-row">
+            <label class="small-label">Mức độ ảnh hưởng</label>
+            <select name="level">
+              <% ['Thấp','Trung bình','Cao'].forEach(v => { %>
+                <option value="<%= v %>" <%= item && item.level===v ? 'selected' : '' %>><%= v %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="small-label">Nhóm quy tắc</label>
+          <input type="text" name="category" value="<%= item ? item.category : '' %>" placeholder="active, fragrance, controversial, irritant, hydration...">
+        </div>
+        <div class="form-row">
+          <label class="small-label">Lý do</label>
+          <textarea name="reason" style="min-height:80px;font-family:inherit;"><%= item ? item.reason : '' %></textarea>
+        </div>
+        <div class="form-row">
+          <label class="small-label">Nguồn tham khảo (cách nhau bởi dấu phẩy)</label>
+          <input type="text" name="references" value="<%= item ? item.references : '' %>" placeholder="CosIng, CIR, PubMed">
+        </div>
+        <div class="actions-row">
+          <button class="btn" type="submit">💾 Lưu quy tắc</button>
+          <a class="btn btn-ghost" href="/admin/rules">Huỷ</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quy tắc tương tác — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <h1 style="font-size:24px;">Quy tắc tương tác (<%= rows.length %>)</h1>
+    <%- include('_nav', { active: 'interactions' }) %>
+
+    <div class="admin-card" style="margin-bottom:20px;">
+      <h3 style="margin-top:0;">Thêm quy tắc mới</h3>
+      <form method="POST" action="/admin/interactions">
+        <div class="form-row">
+          <label class="small-label">Các thành phần liên quan (2 hoặc nhiều, cách nhau bởi dấu phẩy) *</label>
+          <input type="text" name="ingredients" required placeholder="Retinol, Glycolic Acid">
+          <div class="hint">Tên phải khớp chính xác với tên INCI trong danh sách Thành phần.</div>
+        </div>
+        <div class="form-row">
+          <label class="small-label">Thông báo hiển thị *</label>
+          <textarea name="message" required style="min-height:70px;font-family:inherit;" placeholder="VD: Có thể gây kích ứng khi dùng chung, nên tách buổi sáng/tối."></textarea>
+        </div>
+        <button class="btn" type="submit">+ Thêm quy tắc tương tác</button>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <table>
+        <thead><tr><th>Thành phần liên quan</th><th>Thông báo</th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(r => { %>
+            <tr>
+              <td class="mono" style="font-weight:600;"><%= r.ingredients.join(' + ') %></td>
+              <td><%= r.message %></td>
+              <td>
+                <form method="POST" action="/admin/interactions/<%= r.id %>/delete" onsubmit="return confirm('Xoá quy tắc này?');">
+                  <button class="btn btn-danger btn-sm" type="submit">Xoá</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!rows.length) { %>
+            <tr><td colspan="3" class="empty-note">Chưa có quy tắc tương tác nào.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

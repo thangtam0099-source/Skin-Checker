@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thành phần — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 style="font-size:24px;margin:0;">Thành phần (<%= rows.length %>)</h1>
+      <a href="/admin/ingredients/new" class="btn btn-sm">+ Thêm thành phần</a>
+    </div>
+    <%- include('_nav', { active: 'ingredients' }) %>
+
+    <div class="admin-card">
+      <form method="GET" action="/admin/ingredients" style="margin-bottom:18px;display:flex;gap:10px;">
+        <input type="text" name="q" value="<%= q %>" placeholder="Tìm theo INCI hoặc tên thường gọi...">
+        <button class="btn btn-sm" type="submit" style="margin-top:0;">Tìm</button>
+      </form>
+
+      <table>
+        <thead>
+          <tr><th>INCI</th><th>Tên thường gọi</th><th>Nhóm</th><th>An toàn</th><th>Kích ứng</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% rows.forEach(r => { %>
+            <tr>
+              <td class="mono" style="font-weight:600;"><%= r.inci %></td>
+              <td><%= r.common_name %></td>
+              <td><%= r.category %></td>
+              <td><%= r.safety %></td>
+              <td><%= r.irritation %>/10</td>
+              <td class="actions-row">
+                <a class="btn btn-ghost btn-sm" href="/admin/ingredients/<%= r.id %>/edit">Sửa</a>
+                <form class="inline" method="POST" action="/admin/ingredients/<%= r.id %>/delete" onsubmit="return confirm('Xoá thành phần &quot;' + <%- JSON.stringify(r.inci) %> + '&quot;?');">
+                  <button class="btn btn-danger btn-sm" type="submit">Xoá</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!rows.length) { %>
+            <tr><td colspan="6" class="empty-note">Không có thành phần nào khớp tìm kiếm.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

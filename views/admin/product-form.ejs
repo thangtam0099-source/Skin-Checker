@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= item ? 'Sửa' : 'Thêm' %> sản phẩm — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <h1 style="font-size:24px;"><%= item ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới' %></h1>
+    <%- include('_nav', { active: 'products' }) %>
+
+    <div class="admin-card">
+      <form method="POST" action="<%= item ? '/admin/products/' + item.id : '/admin/products' %>">
+        <div class="form-row">
+          <label class="small-label">Tên sản phẩm *</label>
+          <input type="text" name="name" required value="<%= item ? item.name : '' %>" placeholder="VD: The Ordinary Niacinamide 10% + Zinc 1%">
+        </div>
+        <div class="form-row">
+          <label class="small-label">Danh sách Ingredients (theo đúng thứ tự trên bao bì, cách nhau bởi dấu phẩy) *</label>
+          <textarea name="ingredients_text" required style="min-height:140px;"><%= item ? item.ingredients_text : '' %></textarea>
+          <div class="hint">Thứ tự rất quan trọng — hệ thống dùng thứ tự này để ước lượng nồng độ từng thành phần.</div>
+        </div>
+        <div class="actions-row">
+          <button class="btn" type="submit">💾 Lưu sản phẩm</button>
+          <a class="btn btn-ghost" href="/admin/products">Huỷ</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

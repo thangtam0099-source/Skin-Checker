@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản trị — SkinCheck</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 style="font-size:24px;margin:0;">Xin chào, <%= adminUser.username %> 👋</h1>
+      <form method="POST" action="/admin/logout"><button class="btn btn-ghost btn-sm" type="submit">Đăng xuất</button></form>
+    </div>
+    <%- include('_nav', { active: 'dashboard' }) %>
+
+    <div class="admin-card">
+      <h3 style="margin-top:0;">Tổng quan dữ liệu</h3>
+      <div class="stat-grid">
+        <a href="/admin/ingredients" style="text-decoration:none;color:inherit;">
+          <div class="stat-card"><div class="stat-num"><%= counts.ingredients %></div><div class="stat-label">Thành phần</div></div>
+        </a>
+        <a href="/admin/products" style="text-decoration:none;color:inherit;">
+          <div class="stat-card"><div class="stat-num"><%= counts.products %></div><div class="stat-label">Sản phẩm mẫu</div></div>
+        </a>
+        <a href="/admin/rules" style="text-decoration:none;color:inherit;">
+          <div class="stat-card"><div class="stat-num"><%= counts.rules %></div><div class="stat-label">Quy tắc chấm điểm</div></div>
+        </a>
+        <a href="/admin/interactions" style="text-decoration:none;color:inherit;">
+          <div class="stat-card"><div class="stat-num"><%= counts.interactions %></div><div class="stat-label">Quy tắc tương tác</div></div>
+        </a>
+      </div>
+      <p class="hint" style="margin-top:20px;">Mọi thay đổi ở đây sẽ có hiệu lực ngay trên trang phân tích công khai — không cần khởi động lại server.</p>
+    </div>
+  </div>
+</body>
+</html>

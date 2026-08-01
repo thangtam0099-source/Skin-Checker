@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkinCheck — Phân tích thành phần mỹ phẩm</title>
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.6.2/fuse.min.js"></script>
+</head>
+<body data-theme="light">
+<div class="header">
+  <div class="header-inner">
+    <a class="brand" href="/">
+      <div class="brand-mark">S</div>
+      <div>
+        <div class="brand-name">SkinCheck</div>
+        <div class="brand-tag">Rule-based · Offline · No AI</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <a class="admin-link" href="/admin/login">Quản trị</a>
+      <button class="theme-btn" id="themeToggle">🌙 Chế độ tối</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-eyebrow">Phân tích thành phần mỹ phẩm</div>
+    <h1>Đọc hiểu bảng thành phần, không cần đoán mò.</h1>
+    <p>Dán danh sách INCI hoặc tải ảnh nhãn sản phẩm. Toàn bộ kết quả được tính bằng cơ sở dữ liệu thành phần (<%= ingredientCount %> thành phần) và bộ quy tắc chấm điểm cố định — không dùng AI để suy luận.</p>
+    <div class="disclaimer">⚠️ <div>Đây là công cụ tham khảo dựa trên dữ liệu và quy tắc có sẵn, <b>không thay thế</b> tư vấn của bác sĩ da liễu hoặc chuyên gia. Ước lượng nồng độ chỉ mang tính tương đối dựa trên thứ tự INCI.</div>
+    </div>
+  </div>
+
+  <div class="card input-card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="paste">Dán danh sách</button>
+      <button class="tab-btn" data-tab="name">Tên sản phẩm</button>
+      <button class="tab-btn" data-tab="ocr">Tải ảnh (OCR)</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-paste">
+      <label class="small-label">Danh sách Ingredients (phân cách bằng dấu phẩy)</label>
+      <textarea id="ingredientInput" placeholder="Aqua, Niacinamide, Glycerin, Panthenol, Ceramide NP, Phenoxyethanol, Parfum, Linalool"></textarea>
+      <button class="btn" id="analyzeBtn">Phân tích thành phần</button>
+    </div>
+
+    <div class="tab-panel" id="tab-name">
+      <label class="small-label">Tên sản phẩm</label>
+      <input type="text" id="productNameInput" placeholder="VD: The Ordinary Niacinamide 10% + Zinc 1%">
+      <div class="empty-note" style="margin-top:8px;">Cơ sở dữ liệu sản phẩm do quản trị viên bổ sung. Nếu không khớp, hãy dán trực tiếp danh sách thành phần ở tab bên cạnh.</div>
+      <button class="btn" id="analyzeNameBtn">Tìm và phân tích</button>
+    </div>
+
+    <div class="tab-panel" id="tab-ocr">
+      <label class="small-label">Ảnh nhãn thành phần</label>
+      <div class="upload-zone" id="dropZone">📷 Nhấn để chọn ảnh, hoặc kéo thả vào đây<br><span style="font-size:11.5px;">Chạy OCR cục bộ bằng Tesseract.js — không gửi ảnh lên máy chủ nào</span></div>
+      <input type="file" id="fileInput" accept="image/*" class="hidden">
+      <img id="preview-img">
+      <div class="ocr-status" id="ocrStatus"></div>
+      <div class="progress-track hidden" id="ocrProgressTrack"><div class="progress-fill" id="ocrProgressFill" style="width:0%"></div></div>
+      <textarea id="ocrResultText" placeholder="Văn bản OCR nhận diện sẽ hiện ở đây, bạn có thể chỉnh sửa trước khi phân tích..." style="margin-top:12px;display:none;"></textarea>
+      <button class="btn hidden" id="analyzeOcrBtn">Phân tích thành phần đã nhận diện</button>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="section-title"><h2>Điểm tổng quan</h2></div>
+    <div class="card score-hero">
+      <div class="score-ring-wrap">
+        <div class="score-ring"><canvas id="scoreRing"></canvas>
+          <div class="score-num"><div class="val" id="scoreVal">--</div><div class="max">/ 100</div></div>
+        </div>
+        <div class="grade-badge" id="gradeBadge"></div>
+      </div>
+      <div><div id="breakdownList"></div></div>
+    </div>
+
+    <div class="section-title"><h2>Công dụng tổng hợp</h2><span class="n" id="activeCountBadge"></span></div>
+    <div class="card" style="padding:22px;"><div id="benefitBars"></div></div>
+
+    <div class="section-title"><h2>Đánh giá theo loại da</h2></div>
+    <div class="card" style="padding:10px 22px;" id="skinTypeCard"></div>
+
+    <div class="section-title"><h2>Thành phần nổi bật</h2></div>
+    <div class="grid-2">
+      <div class="card" style="padding:20px;">
+        <h3 style="margin:0 0 10px;font-size:15px;">✅ Điểm mạnh</h3>
+        <div id="strengthsList"></div>
+      </div>
+      <div class="card" style="padding:20px;">
+        <h3 style="margin:0 0 10px;font-size:15px;">⚠️ Cần lưu ý / 🔴 Nguy cơ</h3>
+        <div id="risksList"></div>
+      </div>
+    </div>
+
+    <div class="section-title"><h2>Tương tác giữa các thành phần</h2></div>
+    <div class="card" style="padding:18px 22px;" id="interactionCard"></div>
+
+    <div class="section-title"><h2>Giải thích điểm cộng / trừ</h2></div>
+    <div id="explainList"></div>
+
+    <div class="section-title"><h2>Ước lượng nồng độ &amp; phân tích từng thành phần</h2><span class="n" id="ingCountBadge"></span></div>
+    <div id="ingredientList"></div>
+
+    <div class="section-title"><h2>Phân nhóm thành phần</h2></div>
+    <div class="card" style="padding:20px;" id="groupCard"></div>
+
+    <div id="unmatchedCard" class="card hidden" style="padding:18px 22px;margin-top:24px;"></div>
+  </div>
+
+  <div class="footer">SkinCheck — Rule-based ingredient engine. Không sử dụng AI / API bên ngoài để phân tích. Dữ liệu tham khảo: CosIng, CIR, PubMed.</div>
+</div>
+
+<script src="/js/engine.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sản phẩm — SkinCheck Admin</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-theme="light">
+  <div class="admin-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 style="font-size:24px;margin:0;">Sản phẩm mẫu (<%= rows.length %>)</h1>
+      <a href="/admin/products/new" class="btn btn-sm">+ Thêm sản phẩm</a>
+    </div>
+    <%- include('_nav', { active: 'products' }) %>
+
+    <div class="admin-card">
+      <p class="hint" style="margin-top:0;">Danh sách này phục vụ tính năng "Tra cứu theo tên sản phẩm" ở trang chính. Khi người dùng nhập tên gần đúng, hệ thống sẽ lấy danh sách Ingredients tương ứng để phân tích.</p>
+      <table>
+        <thead><tr><th>Tên sản phẩm</th><th>Số thành phần</th><th></th></tr></thead>
+        <tbody>
+          <% rows.forEach(r => { %>
+            <tr>
+              <td><%= r.name %></td>
+              <td><%= r.ingredients_text.split(',').length %></td>
+              <td class="actions-row">
+                <a class="btn btn-ghost btn-sm" href="/admin/products/<%= r.id %>/edit">Sửa</a>
+                <form class="inline" method="POST" action="/admin/products/<%= r.id %>/delete" onsubmit="return confirm('Xoá sản phẩm này?');">
+                  <button class="btn btn-danger btn-sm" type="submit">Xoá</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (!rows.length) { %>
+            <tr><td colspan="3" class="empty-note">Chưa có sản phẩm mẫu nào.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
